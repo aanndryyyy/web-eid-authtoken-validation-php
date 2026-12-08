@@ -6,9 +6,11 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
-use phpseclib3\File\ASN1;
-use phpseclib3\File\ASN1\Maps\Name;
-use phpseclib3\File\X509;
+use phpseclib4\Exception\BaseException;
+use phpseclib4\File\ASN1;
+use phpseclib4\File\ASN1\Maps\Certificate;
+use phpseclib4\File\ASN1\Maps\Name;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspCertificateException;
 use web_eid\web_eid_authtoken_validation_php\util\AsnUtil;
 use web_eid\web_eid_authtoken_validation_php\util\HashAlgorithm;
@@ -58,63 +60,58 @@ class Ocsp
             "serialNumber" => [],
         ];
 
-        if (
-            !isset(
-                $certificate->getCurrentCert()["tbsCertificate"]["serialNumber"]
-            )
-        ) {
+        try {
+            $serialNumber = $certificate["tbsCertificate"]["serialNumber"];
+        } catch (BaseException) {
+            $serialNumber = null;
+        }
+        if (!isset($serialNumber)) {
             // Serial number of subject certificate does not exist
             throw new OcspCertificateException(
                 "Serial number of subject certificate does not exist"
             );
         }
 
-        $certificateId["serialNumber"] = clone $certificate->getCurrentCert()["tbsCertificate"]["serialNumber"];
+        $certificateId["serialNumber"] = AsnUtil::toPlainValue($serialNumber);
 
         // issuer name
-        if (
-            !isset(
-                $issuerCertificate->getCurrentCert()["tbsCertificate"][
-                    "subject"
-                ]
-            )
-        ) {
+        try {
+            $issuer = $issuerCertificate["tbsCertificate"]["subject"];
+        } catch (BaseException) {
+            $issuer = null;
+        }
+        if (!isset($issuer)) {
             // Serial number of issuer certificate does not exist
             throw new OcspCertificateException(
                 "Serial number of issuer certificate does not exist"
             );
         }
 
-        $issuer = $issuerCertificate->getCurrentCert()["tbsCertificate"][
-            "subject"
-        ];
         $issuerEncoded = ASN1::encodeDER($issuer, Name::MAP);
         $certificateId["issuerNameHash"] = hash($hashAlgorithm->value, $issuerEncoded, true);
 
-        // issuer public key
-        if (
-            !isset(
-                $issuerCertificate->getCurrentCert()["tbsCertificate"][
-                    "subjectPublicKeyInfo"
-                ]["subjectPublicKey"]
-            )
-        ) {
+        // issuer public key, hashed as encoded in the certificate rather than as re-serialised by phpseclib
+        try {
+            $publicKey = ASN1::map(ASN1::decodeBER($issuerCertificate->getEncoded()), Certificate::MAP)[
+                "tbsCertificate"
+            ]["subjectPublicKeyInfo"]->getEncoded();
+        } catch (BaseException) {
+            $publicKey = null;
+        }
+        if (!isset($publicKey)) {
             // SubjectPublicKey of issuer certificate does not exist
             throw new OcspCertificateException(
                 "SubjectPublicKey of issuer certificate does not exist"
             );
         }
 
-        $publicKey = $issuerCertificate->getCurrentCert()["tbsCertificate"][
-            "subjectPublicKeyInfo"
-        ]["subjectPublicKey"];
         $certificateId["issuerKeyHash"] = hash(
             $hashAlgorithm->value,
             AsnUtil::extractKeyData($publicKey),
             true
         );
 
-        $certificateId["hashAlgorithm"]["algorithm"] = Asn1::getOID("id-" . $hashAlgorithm->value);
+        $certificateId["hashAlgorithm"]["algorithm"] = ASN1::getOIDFromName("id-" . $hashAlgorithm->value);
 
         return $certificateId;
     }

@@ -10,7 +10,7 @@ use IteratorAggregate;
 use Countable;
 use ArrayIterator;
 use ArrayAccess;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use TypeError;
 use web_eid\web_eid_authtoken_validation_php\validator\certvalidators\SubjectCertificateValidator;
 use GuzzleHttp\Psr7\Uri;
@@ -84,7 +84,7 @@ class X509Collection extends Collection
         $array = is_null($x509Collection) ? $certificates : $x509Collection;
         $subjectDNs = [];
         foreach ($array as $certificate) {
-            $subjectDNs[] = $certificate->getSubjectDN(X509::DN_STRING);
+            $subjectDNs[] = X509Util::getSubjectDN($certificate);
         }
         return $subjectDNs;
     }

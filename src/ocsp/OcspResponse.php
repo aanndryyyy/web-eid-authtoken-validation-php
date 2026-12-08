@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
-use phpseclib3\File\ASN1;
+use phpseclib4\Exception\BaseException;
+use phpseclib4\File\ASN1;
 use UnexpectedValueException;
+use web_eid\web_eid_authtoken_validation_php\util\AsnUtil;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspResponseDecodeException;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspVerifyFailedException;
 use web_eid\web_eid_authtoken_validation_php\ocsp\maps\OcspBasicResponseMap;
@@ -22,14 +24,42 @@ class OcspResponse
     {
         $decoded = self::getDecoded($encodedBER);
 
-        $this->ocspResponse = ASN1::asn1map($decoded[0], OcspResponseMap::MAP, [
-            "response" => function ($encoded) {
-                return ASN1::asn1map(
-                    self::getDecoded($encoded)[0],
-                    OcspBasicResponseMap::MAP
-                );
-            },
-        ]);
+        try {
+            $this->ocspResponse = AsnUtil::toPlainValue(ASN1::map($decoded, OcspResponseMap::MAP), OcspResponseMap::MAP);
+        } catch (BaseException) {
+            throw new OcspResponseDecodeException();
+        }
+
+        if (isset($this->ocspResponse["responseBytes"]["response"])) {
+            $this->ocspResponse["responseBytes"]["response"] = self::decodeBasicResponse(
+                $this->ocspResponse["responseBytes"]["response"]
+            );
+        }
+    }
+
+    /**
+     * The responder certificates are kept DER-encoded, see OcspBasicResponse::getCertificates().
+     */
+    private static function decodeBasicResponse(string $encoded): array
+    {
+        $decoded = self::getDecoded($encoded);
+        try {
+            $basicResponse = ASN1::map($decoded, OcspBasicResponseMap::MAP);
+            $result = [];
+            foreach ($basicResponse->keys() as $key) {
+                if ($key === "certs") {
+                    $result[$key] = [];
+                    foreach ($basicResponse[$key] as $certificate) {
+                        $result[$key][] = $certificate->getEncoded();
+                    }
+                } else {
+                    $result[$key] = AsnUtil::toPlainValue($basicResponse[$key], OcspBasicResponseMap::MAP["children"][$key]);
+                }
+            }
+            return $result;
+        } catch (BaseException) {
+            throw new OcspResponseDecodeException();
+        }
     }
 
     public function getResponse(): array
@@ -142,10 +172,10 @@ class OcspResponse
     }
 
     private static function getDecoded(string $encodedBER) {
-        $decoded = ASN1::decodeBER($encodedBER);
-        if (!is_array($decoded)) {
+        try {
+            return ASN1::decodeBER($encodedBER);
+        } catch (BaseException) {
             throw new OcspResponseDecodeException();
         }
-        return $decoded;
     }
 }

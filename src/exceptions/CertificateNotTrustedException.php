@@ -4,7 +4,8 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\exceptions;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use Throwable;
 
 /**
@@ -15,6 +16,6 @@ class CertificateNotTrustedException extends AuthTokenException
 
     public function __construct(X509 $certificate, ?Throwable $cause = null)
     {
-        parent::__construct("Certificate " . $certificate->getSubjectDN(X509::DN_STRING) . " is not trusted", $cause);
+        parent::__construct("Certificate " . X509Util::getSubjectDN($certificate) . " is not trusted", $cause);
     }
 }

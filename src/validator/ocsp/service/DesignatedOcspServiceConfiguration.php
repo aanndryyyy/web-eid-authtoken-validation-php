@@ -6,7 +6,8 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp\service;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use GuzzleHttp\Psr7\Uri;
 use web_eid\web_eid_authtoken_validation_php\util\X509Collection;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspResponseValidator;
@@ -55,14 +56,14 @@ class DesignatedOcspServiceConfiguration
 
     public function supportsIssuerOf(X509 $certificate): bool
     {
-        return in_array($certificate->getIssuerDN(X509::DN_STRING), $this->supportedIssuers);
+        return in_array(X509Util::getIssuerDN($certificate), $this->supportedIssuers);
     }
 
     private function getIssuerX500Names(X509Collection $supportedCertificateIssuers): array
     {
         $supportedIssuers = [];
         foreach ($supportedCertificateIssuers as $issuer) {
-            $supportedIssuers[] = $issuer->getSubjectDN(X509::DN_STRING);
+            $supportedIssuers[] = X509Util::getSubjectDN($issuer);
         }
         return $supportedIssuers;
     }

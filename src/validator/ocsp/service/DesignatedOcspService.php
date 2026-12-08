@@ -8,7 +8,7 @@ namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp\service;
 
 use DateTime;
 use GuzzleHttp\Psr7\Uri;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\certificate\CertificateValidator;
 use web_eid\web_eid_authtoken_validation_php\exceptions\OCSPCertificateException;
 
@@ -43,7 +43,7 @@ class DesignatedOcspService implements OcspService
     {
         // Certificate pinning is implemented simply by comparing the certificates or their public keys,
         // see https://owasp.org/www-community/controls/Certificate_and_Public_Key_Pinning.
-        if ($this->configuration->getResponderCertificate()->getCurrentCert() != $cert->getCurrentCert()) {
+        if ($this->configuration->getResponderCertificate()->getEncoded() !== $cert->getEncoded()) {
             throw new OCSPCertificateException("Responder certificate from the OCSP response is not equal to the configured designated OCSP responder certificate");
         }
         CertificateValidator::certificateIsValidOnDate($cert, $now, "Designated OCSP responder");

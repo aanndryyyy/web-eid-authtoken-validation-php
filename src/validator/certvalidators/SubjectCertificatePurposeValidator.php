@@ -4,7 +4,8 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\certvalidators;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use web_eid\web_eid_authtoken_validation_php\exceptions\UserCertificateMissingPurposeException;
 use web_eid\web_eid_authtoken_validation_php\exceptions\UserCertificateWrongPurposeException;
 use Psr\Log\LoggerInterface;
@@ -35,14 +36,14 @@ final class SubjectCertificatePurposeValidator implements SubjectCertificateVali
      */
     public function validate(X509 $subjectCertificate): void
     {
-        $keyUsage = $subjectCertificate->getExtension(self::KEY_USAGE);
+        $keyUsage = X509Util::getExtension($subjectCertificate, self::KEY_USAGE);
         if (!$keyUsage || empty($keyUsage)) {
             throw new UserCertificateMissingPurposeException();
         }
         if (!$keyUsage[self::KEY_USAGE_DIGITAL_SIGNATURE]) {
             throw new UserCertificateWrongPurposeException();
         }
-        $usages = $subjectCertificate->getExtension(self::EXTENDED_KEY_USAGE);
+        $usages = X509Util::getExtension($subjectCertificate, self::EXTENDED_KEY_USAGE);
         if (!$usages || empty($usages)) {
             // Digital Signature extension present, but Extended Key Usage extension not present,
             // assume it is an authentication certificate (e.g. Luxembourg eID).

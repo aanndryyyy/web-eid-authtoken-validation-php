@@ -5,8 +5,20 @@
 namespace web_eid\web_eid_authtoken_validation_php\util;
 
 use BadFunctionCallException;
-use phpseclib3\File\ASN1;
-use phpseclib3\File\ASN1\Maps\SubjectPublicKeyInfo;
+use phpseclib4\Exception\BaseException;
+use phpseclib4\File\ASN1;
+use phpseclib4\File\ASN1\Constructed;
+use phpseclib4\File\ASN1\Maps\SubjectPublicKeyInfo;
+use phpseclib4\File\ASN1\Types\BaseString;
+use phpseclib4\File\ASN1\Types\BitString;
+use phpseclib4\File\ASN1\Types\Boolean;
+use phpseclib4\File\ASN1\Types\Choice;
+use phpseclib4\File\ASN1\Types\ExplicitNull;
+use phpseclib4\File\ASN1\Types\GeneralizedTime;
+use phpseclib4\File\ASN1\Types\Integer;
+use phpseclib4\File\ASN1\Types\OID;
+use phpseclib4\File\ASN1\Types\UTCTime;
+use phpseclib4\Math\BigInteger;
 
 final class AsnUtil
 {
@@ -114,10 +126,10 @@ final class AsnUtil
     {
         $extractedBER = ASN1::extractBER($publicKey);
         $decodedBER = ASN1::decodeBER($extractedBER);
-        $subjectPublicKey = ASN1::asn1map(
-            $decodedBER[0],
+        $subjectPublicKey = ASN1::map(
+            $decodedBER,
             SubjectPublicKeyInfo::MAP
-        )["subjectPublicKey"];
+        )["subjectPublicKey"]->value;
         // Remove first byte
         return pack("c*", ...array_slice(unpack("c*", $subjectPublicKey), 1));
     }
@@ -128,7 +140,7 @@ final class AsnUtil
             array_filter(
                 $ocspExtensions,
                 function ($extension) {
-                    return self::ID_PKIX_OCSP_NONCE == ASN1::getOID($extension["extnId"]);
+                    return self::ID_PKIX_OCSP_NONCE == ASN1::getOIDFromName($extension["extnId"]);
                 }
             )
         );
@@ -138,14 +150,63 @@ final class AsnUtil
 
         $nonceValue = $nonceExtension["extnValue"];
 
-        $decoded = ASN1::decodeBER($nonceValue);
-        if (is_array($decoded)) {
-            // The value was DER-encoded, it is required to be an octet string.
-            $nonceString = ASN1::asn1map($decoded[0], ['type' => ASN1::TYPE_OCTET_STRING]);
-            return is_string($nonceString) ? $nonceString : null;
+        try {
+            $decoded = ASN1::decodeBER($nonceValue);
+        } catch (BaseException) {
+            // The value was not DER-encoded, return it as-is.
+            return $nonceValue;
         }
 
-        // The value was not DER-encoded, return it as-is.
-        return $nonceValue;
+        // The value was DER-encoded, it is required to be an octet string.
+        try {
+            return ASN1::map($decoded, ['type' => ASN1::TYPE_OCTET_STRING])->value;
+        } catch (BaseException) {
+            return null;
+        }
+    }
+
+    /**
+     * Converts phpseclib's lazily decoded ASN.1 objects into the plain arrays and scalars this library works
+     * with: OIDs become names (or dotted strings when unnamed), times become "D, d M Y H:i:s O" strings, mapped
+     * INTEGERs and BIT STRINGs become their names, other INTEGERs become BigIntegers and NULL becomes "".
+     * Values of ANY fields are returned unchanged so that they can be DER-encoded again with the same map.
+     *
+     * @param array|null $mapping the ASN.1 map $value was decoded with, needed to recognise ANY fields
+     */
+    public static function toPlainValue(mixed $value, ?array $mapping = null): mixed
+    {
+        if (isset($mapping) && $mapping["type"] === ASN1::TYPE_ANY) {
+            return $value;
+        }
+
+        switch (true) {
+            case $value instanceof Choice:
+                return [$value->index => self::toPlainValue($value->value, $mapping["children"][$value->index] ?? null)];
+            case $value instanceof Constructed:
+                $isSequenceOf = isset($mapping["min"]) || isset($mapping["max"]);
+                $result = [];
+                foreach ($value->keys() as $key) {
+                    $childMapping = $isSequenceOf ? $mapping["children"] : ($mapping["children"][$key] ?? null);
+                    $result[$key] = self::toPlainValue($value[$key], $childMapping);
+                }
+                return $result;
+            case $value instanceof Integer:
+                return $value->mappedValue ?? new BigInteger($value->toString());
+            case $value instanceof BitString:
+                return $value->mappedValue ?? $value->value;
+            case $value instanceof OID:
+                return (string) $value;
+            case $value instanceof UTCTime:
+            case $value instanceof GeneralizedTime:
+                return $value->format("D, d M Y H:i:s O");
+            case $value instanceof ExplicitNull:
+                return "";
+            case $value instanceof Boolean:
+                return $value->value;
+            case $value instanceof BaseString:
+                return $value->value;
+            default:
+                return $value;
+        }
     }
 }

@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp\service;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use GuzzleHttp\Psr7\Uri;
 use DateTime;
 

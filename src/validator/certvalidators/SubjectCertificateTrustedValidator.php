@@ -5,7 +5,7 @@
 namespace web_eid\web_eid_authtoken_validation_php\validator\certvalidators;
 
 use web_eid\web_eid_authtoken_validation_php\util\TrustedCertificates;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\certificate\CertificateValidator;
 use Psr\Log\LoggerInterface;
 use web_eid\web_eid_authtoken_validation_php\util\DefaultClock;

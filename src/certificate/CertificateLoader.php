@@ -7,7 +7,8 @@ declare(strict_types=1);
 namespace web_eid\web_eid_authtoken_validation_php\certificate;
 
 use web_eid\web_eid_authtoken_validation_php\exceptions\CertificateDecodingException;
-use phpseclib3\File\X509;
+use phpseclib4\Exception\BaseException;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use BadFunctionCallException;
 
 final class CertificateLoader
@@ -29,13 +30,12 @@ final class CertificateLoader
     {
         $caCertificates = [];
         foreach ($resourceNames as $resourceName) {
-            $cert = new X509();
-            $loaded = $cert->loadX509(file_get_contents($resourceName));
-            if ($loaded) {
-                array_push($caCertificates, $cert);
-            } else {
+            try {
+                $cert = X509Util::load(file_get_contents($resourceName));
+            } catch (BaseException) {
                 throw new CertificateDecodingException($resourceName);
             }
+            array_push($caCertificates, $cert);
         }
         return $caCertificates;
     }

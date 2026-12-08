@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace web_eid\web_eid_authtoken_validation_php\ocsp\certificate;
 
 use Exception;
-use phpseclib3\File\X509;
+use phpseclib4\Exception\BaseException;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspCertificateException;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 
 class CertificateLoader
 {
@@ -30,9 +32,9 @@ class CertificateLoader
             throw new OcspCertificateException("Failed to read certificate file: " . $pathToFile);
         }
 
-        $certificate = new X509();
-        $loaded = $certificate->loadX509($fileContent);
-        if (!$loaded) {
+        try {
+            $certificate = X509Util::load($fileContent);
+        } catch (BaseException) {
             throw new OcspCertificateException(
                 "Certificate decoding from Base64 or parsing failed for " .
                     $pathToFile
@@ -50,13 +52,9 @@ class CertificateLoader
      */
     public function fromString(string $certString)
     {
-        $certificate = new X509();
-        $loaded = false;
         try {
-            $loaded = $certificate->loadX509($certString);
+            $certificate = X509Util::load($certString);
         } catch (Exception $e) {
-        }
-        if (!$loaded) {
             throw new OcspCertificateException(
                 "Certificate decoding from Base64 or parsing failed"
             );
@@ -72,7 +70,7 @@ class CertificateLoader
         }
 
         $url = "";
-        $opts = $this->certificate->getExtension("id-pe-authorityInfoAccess");
+        $opts = X509Util::getExtension($this->certificate, "id-pe-authorityInfoAccess");
         foreach ($opts as $opt) {
             if ($opt["accessMethod"] == "id-ad-caIssuers") {
                 $url = $opt["accessLocation"]["uniformResourceIdentifier"];
@@ -89,7 +87,7 @@ class CertificateLoader
         }
 
         $url = "";
-        $opts = $this->certificate->getExtension("id-pe-authorityInfoAccess");
+        $opts = X509Util::getExtension($this->certificate, "id-pe-authorityInfoAccess");
         foreach ($opts as $opt) {
             if ($opt["accessMethod"] == "id-ad-ocsp" || $opt["accessMethod"] == "id-pkix-ocsp") {
                 $url = $opt["accessLocation"]["uniformResourceIdentifier"];

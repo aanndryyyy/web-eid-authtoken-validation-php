@@ -7,13 +7,14 @@ namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp;
 use BadFunctionCallException;
 use DateInterval;
 use web_eid\web_eid_authtoken_validation_php\exceptions\OCSPCertificateException;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\ocsp\OcspBasicResponse;
 use web_eid\web_eid_authtoken_validation_php\ocsp\OcspResponse;
 use web_eid\web_eid_authtoken_validation_php\exceptions\UserCertificateOCSPCheckFailedException;
 use web_eid\web_eid_authtoken_validation_php\exceptions\UserCertificateRevokedException;
 use web_eid\web_eid_authtoken_validation_php\util\DateAndTime;
 use web_eid\web_eid_authtoken_validation_php\util\DefaultClock;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 
 final class OcspResponseValidator
 {
@@ -32,8 +33,9 @@ final class OcspResponseValidator
 
     public static function validateHasSigningExtension(X509 $certificate): void
     {
-        if (!$certificate->getExtension("id-ce-extKeyUsage") || !in_array(self::OCSP_SIGNING, $certificate->getExtension("id-ce-extKeyUsage"))) {
-            throw new OCSPCertificateException("Certificate " . $certificate->getSubjectDN(X509::DN_STRING) . " does not contain the key usage extension for OCSP response signing");
+        $extendedKeyUsage = X509Util::getExtension($certificate, "id-ce-extKeyUsage");
+        if (!$extendedKeyUsage || !in_array(self::OCSP_SIGNING, $extendedKeyUsage)) {
+            throw new OCSPCertificateException("Certificate " . X509Util::getSubjectDN($certificate) . " does not contain the key usage extension for OCSP response signing");
         }
     }
 

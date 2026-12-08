@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp\maps;
 
-use phpseclib3\File\ASN1;
+use phpseclib4\File\ASN1;
 
 /**
  * The map has been created with help from Petr Muzikant project:

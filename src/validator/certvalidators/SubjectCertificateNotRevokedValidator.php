@@ -4,7 +4,7 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\certvalidators;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspClient;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspServiceProvider;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspRequestBuilder;

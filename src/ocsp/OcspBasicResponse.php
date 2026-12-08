@@ -7,12 +7,11 @@ declare(strict_types=1);
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
 use DateTime;
-use phpseclib3\File\ASN1;
-use phpseclib3\File\ASN1\Maps\Certificate;
-use phpseclib3\File\X509;
+use phpseclib4\File\ASN1;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspCertificateException;
 use web_eid\web_eid_authtoken_validation_php\ocsp\maps\OcspBasicResponseMap;
 use web_eid\web_eid_authtoken_validation_php\util\AsnUtil;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 
 class OcspBasicResponse
 {
@@ -36,17 +35,8 @@ class OcspBasicResponse
         $certificatesArr = [];
         if (isset($this->ocspBasicResponse["certs"])) {
             foreach ($this->ocspBasicResponse["certs"] as $cert) {
-                $x509 = new X509();
-                /*
-                We need to DER encode each responder certificate array as there exists some
-                more loading in X509->loadX509 method, which is not executed when loading just basic array.
-                For example without this the publicKey would not be in PEM format and X509->getPublicKey()
-                will throw error. It also maps out the extensions from BIT STRING
-                */
-                $x509->loadX509(ASN1::encodeDER($cert, Certificate::MAP));
-                $certificatesArr[] = $x509;
+                $certificatesArr[] = X509Util::load($cert);
             }
-            unset($x509);
         }
 
         return $certificatesArr;
@@ -110,7 +100,7 @@ class OcspBasicResponse
         // Translate algorithm name to OID for correct equality check
         $certStatusResponse["certID"]["hashAlgorithm"][
             "algorithm"
-        ] = ASN1::getOID(
+        ] = ASN1::getOIDFromName(
             $certStatusResponse["certID"]["hashAlgorithm"]["algorithm"]
         );
         return $certStatusResponse["certID"];

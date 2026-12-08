@@ -6,7 +6,8 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\certificate;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use BadFunctionCallException;
 
 final class CertificateData
@@ -64,7 +65,7 @@ final class CertificateData
      */
     private static function getField(X509 $certificate, string $fieldId): ?string
     {
-        $result = $certificate->getSubjectDNProp($fieldId);
+        $result = X509Util::getSubjectDNProps($certificate, $fieldId);
         if ($result) {
             return join(", ", $result);
         } else {

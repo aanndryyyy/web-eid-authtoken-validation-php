@@ -6,13 +6,13 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp\maps;
 
-use phpseclib3\File\ASN1;
-use phpseclib3\File\ASN1\Maps\AlgorithmIdentifier;
-use phpseclib3\File\ASN1\Maps\Certificate;
-use phpseclib3\File\ASN1\Maps\CertificateSerialNumber;
-use phpseclib3\File\ASN1\Maps\CRLReason;
-use phpseclib3\File\ASN1\Maps\Extensions;
-use phpseclib3\File\ASN1\Maps\Name;
+use phpseclib4\File\ASN1;
+use phpseclib4\File\ASN1\Maps\AlgorithmIdentifier;
+use phpseclib4\File\ASN1\Maps\Certificate;
+use phpseclib4\File\ASN1\Maps\CertificateSerialNumber;
+use phpseclib4\File\ASN1\Maps\CRLReason;
+use phpseclib4\File\ASN1\Maps\Extensions;
+use phpseclib4\File\ASN1\Maps\Name;
 
 /**
  * The map has been created with help from Petr Muzikant project:

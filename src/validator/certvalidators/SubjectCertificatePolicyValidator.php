@@ -4,7 +4,8 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\certvalidators;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use web_eid\web_eid_authtoken_validation_php\exceptions\UserCertificateDisallowedPolicyException;
 use Psr\Log\LoggerInterface;
 
@@ -28,7 +29,7 @@ final class SubjectCertificatePolicyValidator implements SubjectCertificateValid
             return;
         }
 
-        $policies = $subjectCertificate->getExtension('id-ce-certificatePolicies');
+        $policies = X509Util::getExtension($subjectCertificate, 'id-ce-certificatePolicies');
         // When there is no certificatePolicies or certificate parse failed
         if (!$policies) {
             return;

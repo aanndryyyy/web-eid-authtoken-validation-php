@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp;
 
 use InvalidArgumentException;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\service\AiaOcspService;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\service\AiaOcspServiceConfiguration;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\service\DesignatedOcspService;

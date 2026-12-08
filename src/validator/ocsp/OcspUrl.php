@@ -5,7 +5,8 @@
 namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp;
 
 use BadFunctionCallException;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use GuzzleHttp\Psr7\Uri;
 use Exception;
 use InvalidArgumentException;
@@ -27,7 +28,7 @@ final class OcspUrl
         if (is_null($certificate)) {
             throw new InvalidArgumentException("Certificate must not be null");
         }
-        $authorityInformationAccess = $certificate->getExtension("id-pe-authorityInfoAccess");
+        $authorityInformationAccess = X509Util::getExtension($certificate, "id-pe-authorityInfoAccess");
         if ($authorityInformationAccess) {
             foreach ($authorityInformationAccess as $accessDescription) {
                 if (in_array($accessDescription["accessMethod"], ["id-pkix-ocsp", "id-ad-ocsp"]) && array_key_exists("uniformResourceIdentifier", $accessDescription["accessLocation"])) {

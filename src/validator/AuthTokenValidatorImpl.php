@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\validator;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\authtoken\WebEidAuthToken;
 use web_eid\web_eid_authtoken_validation_php\exceptions\AuthTokenParseException;
 use web_eid\web_eid_authtoken_validation_php\certificate\CertificateValidator;
@@ -24,6 +24,7 @@ use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspClientImpl;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\OcspServiceProvider;
 use web_eid\web_eid_authtoken_validation_php\validator\ocsp\service\AiaOcspServiceConfiguration;
 use web_eid\web_eid_authtoken_validation_php\util\TrustedCertificates;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 use Psr\Log\LoggerInterface;
 
 final class AuthTokenValidatorImpl implements AuthTokenValidator
@@ -114,13 +115,9 @@ final class AuthTokenValidatorImpl implements AuthTokenValidator
         if (is_null($token->getUnverifiedCertificate()) || empty($token->getUnverifiedCertificate())) {
             throw new AuthTokenParseException("'unverifiedCertificate' field is missing, null or empty");
         }
-        $subjectCertificate = new X509();
-        $loaded = false;
         try {
-            $loaded = $subjectCertificate->loadX509($token->getUnverifiedCertificate());
+            $subjectCertificate = X509Util::load($token->getUnverifiedCertificate());
         } catch (Throwable $e) {
-        }
-        if (!$loaded) {
             throw new CertificateDecodingException("'unverifiedCertificate' decode failed");
         }
 

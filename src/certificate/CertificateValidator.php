@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\certificate;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\util\TrustedCertificates;
 use BadFunctionCallException;
 use DateTime;
@@ -14,6 +14,7 @@ use web_eid\web_eid_authtoken_validation_php\exceptions\CertificateExpiredExcept
 use web_eid\web_eid_authtoken_validation_php\exceptions\CertificateNotYetValidException;
 use web_eid\web_eid_authtoken_validation_php\exceptions\CertificateNotTrustedException;
 use web_eid\web_eid_authtoken_validation_php\util\DefaultClock;
+use web_eid\web_eid_authtoken_validation_php\util\X509Util;
 
 final class CertificateValidator
 {
@@ -28,15 +29,12 @@ final class CertificateValidator
      */
     public static function certificateIsValidOnDate(X509 $subjectCertificate, DateTime $date, string $subject): void
     {
-        if (!$subjectCertificate->validateDate($date)) {
+        if ($date < X509Util::getNotBefore($subjectCertificate)) {
+            throw new CertificateNotYetValidException($subject);
+        }
 
-            if ($date < new DateTime($subjectCertificate->getCurrentCert()['tbsCertificate']['validity']['notBefore']['utcTime'])) {
-                throw new CertificateNotYetValidException($subject);
-            }
-
-            if ($date > new DateTime($subjectCertificate->getCurrentCert()['tbsCertificate']['validity']['notAfter']['utcTime'])) {
-                throw new CertificateExpiredException($subject);
-            }
+        if ($date > X509Util::getNotAfter($subjectCertificate)) {
+            throw new CertificateExpiredException($subject);
         }
     }
 
@@ -51,22 +49,50 @@ final class CertificateValidator
         $now = DefaultClock::getInstance()->now();
         self::certificateIsValidOnDate($certificate, $now, "User");
 
-        foreach ($trustedCertificates->getCertificates() as $trustedCertificate) {
-            $certificate->loadCA(
-                $trustedCertificate->saveX509($trustedCertificate->getCurrentCert(), X509::FORMAT_PEM)
-            );
+        $trustedCACert = self::findTrustedIssuer($certificate, $trustedCertificates);
+        if (is_null($trustedCACert)) {
+            throw new CertificateNotTrustedException($certificate);
         }
 
-        if ($certificate->validateSignature()) {
-            $chain = $certificate->getChain();
-            $trustedCACert = next($chain);
+        // Verify that the trusted CA cert is presently valid before returning the result.
+        self::certificateIsValidOnDate($trustedCACert, $now, "Trusted CA");
+        return $trustedCACert;
+    }
 
-            // Verify that the trusted CA cert is presently valid before returning the result.
-            self::certificateIsValidOnDate($trustedCACert, $now, "Trusted CA");
-            return $trustedCACert;
+    /**
+     * phpseclib keeps its CA store and validation date in static state, so they are swapped in only for this
+     * check and restored afterwards. Validity dates are checked by the caller against the configured clock.
+     */
+    private static function findTrustedIssuer(X509 $certificate, TrustedCertificates $trustedCertificates): ?X509
+    {
+        $previousCAs = X509::getCAs();
+        $previousTargetValidationDate = X509::getTargetValidationDate();
+
+        X509::clearCAStore();
+        try {
+            $trusted = [];
+            foreach ($trustedCertificates->getCertificates() as $trustedCertificate) {
+                X509::addCA($trustedCertificate);
+                $trusted[] = $trustedCertificate;
+            }
+            $caStore = X509::getCAs();
+            X509::setTargetValidationDate(null);
+
+            if (!$certificate->validateSignature()) {
+                return null;
+            }
+
+            $chain = $certificate->getValidationChain();
+            $issuer = $chain[count($chain) - 2];
+            $index = array_search($issuer, $caStore, true);
+            return $index === false ? $issuer : $trusted[$index];
+        } finally {
+            X509::clearCAStore();
+            foreach ($previousCAs as $ca) {
+                X509::addCA($ca);
+            }
+            X509::setTargetValidationDate($previousTargetValidationDate);
         }
-
-        throw new CertificateNotTrustedException($certificate);
     }
 
     public static function buildTrustFromCertificates(array $certificates): TrustedCertificates
