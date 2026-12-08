@@ -4,6 +4,7 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\util;
 
+use Composer\InstalledVersions;
 use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\Psr7\Uri;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,17 @@ class UriTest extends TestCase
 
     public function testWhenSeriouslyMalformedUriParse(): void
     {
+        if (version_compare(InstalledVersions::getVersion("guzzlehttp/psr7"), "3.0.0", ">=")) {
+            // guzzlehttp/psr7 3 follows RFC 3986, where a colon after the first path segment is valid.
+            $uri = new Uri("/search/index.html:2022");
+            $this->assertFalse(Uri::isAbsolute($uri));
+            $this->assertSame("/search/index.html:2022", $uri->getPath());
+
+            $this->expectException(MalformedUriException::class);
+            new Uri("https://exa mple.com");
+            return;
+        }
+
         $this->expectException(MalformedUriException::class);
         new Uri("/search/index.html:2022");
     }
