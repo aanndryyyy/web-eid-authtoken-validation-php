@@ -10,8 +10,8 @@ use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Uri;
 use web_eid\web_eid_authtoken_validation_php\authtoken\WebEidAuthToken;
 use web_eid\web_eid_authtoken_validation_php\testutil\AbstractTestWithValidator;
-use phpseclib3\Crypt\EC;
-use phpseclib3\File\X509;
+use phpseclib4\Crypt\EC;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\util\AsnUtil;
 
 class AuthTokenSignatureValidatorTest extends TestCase
@@ -28,8 +28,7 @@ class AuthTokenSignatureValidatorTest extends TestCase
         $signatureValidator = new AuthTokenSignatureValidator(new Uri("https://ria.ee"));
 
         $authToken = new WebEidAuthToken(AbstractTestWithValidator::VALID_AUTH_TOKEN);
-        $x509Certificate = new X509();
-        $x509Certificate->loadX509($authToken->getUnverifiedCertificate());
+        $x509Certificate = X509::load($authToken->getUnverifiedCertificate());
 
         $signatureValidator->validate("ES384", $authToken->getSignature(), $x509Certificate->getPublicKey(), AbstractTestWithValidator::VALID_CHALLENGE_NONCE);
     }
@@ -40,8 +39,7 @@ class AuthTokenSignatureValidatorTest extends TestCase
         $signatureValidator = new AuthTokenSignatureValidator(new Uri("https://ria.ee"));
 
         $authToken = new WebEidAuthToken(self::VALID_RS256_AUTH_TOKEN);
-        $x509Certificate = new X509();
-        $x509Certificate->loadX509($authToken->getUnverifiedCertificate());
+        $x509Certificate = X509::load($authToken->getUnverifiedCertificate());
 
         $signatureValidator->validate("RS256", $authToken->getSignature(), $x509Certificate->getPublicKey(), AbstractTestWithValidator::VALID_CHALLENGE_NONCE);
     }
@@ -52,8 +50,7 @@ class AuthTokenSignatureValidatorTest extends TestCase
         $signatureValidator = new AuthTokenSignatureValidator(new Uri("https://ria.ee"));
 
         $authToken = new WebEidAuthToken(AbstractTestWithValidator::VALID_AUTH_TOKEN);
-        $x509Certificate = new X509();
-        $x509Certificate->loadX509($authToken->getUnverifiedCertificate());
+        $x509Certificate = X509::load($authToken->getUnverifiedCertificate());
 
         $asn1Signature = base64_encode(AsnUtil::transcodeSignatureToDER(base64_decode($authToken->getSignature())));
 

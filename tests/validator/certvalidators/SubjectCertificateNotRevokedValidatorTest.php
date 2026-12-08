@@ -5,7 +5,7 @@
 namespace web_eid\web_eid_authtoken_validation_php\validator\certvalidators;
 
 use DateTime;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use web_eid\web_eid_authtoken_validation_php\ocsp\OcspResponse;
@@ -146,7 +146,7 @@ class SubjectCertificateNotRevokedValidatorTest extends TestCase
     public function testWhenOcspResponseHasInvalidResponderCertThenThrows(): void
     {
         $this->expectException(UserCertificateOCSPCheckFailedException::class);
-        $this->expectExceptionMessage("User certificate revocation check has failed: Exception: Unable to decode BER");
+        $this->expectExceptionMessage("User certificate revocation check has failed: Exception: Unable to decode subjectPublicKeyInfo");
         $validator = self::getSubjectCertificateNotRevokedValidatorWithAiaOcspUsingResponse(
             pack("c*", ...self::buildOcspResponseBodyWithInvalidResponderCert())
         );

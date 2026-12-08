@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use PHPUnit\Framework\TestCase;
 use web_eid\web_eid_authtoken_validation_php\ocsp\certificate\CertificateLoader;
 use web_eid\web_eid_authtoken_validation_php\ocsp\exceptions\OcspCertificateException;
@@ -44,10 +44,12 @@ class OcspTest extends TestCase
         $this->expectExceptionMessage("Serial number of subject certificate does not exist");
 
         $subject = new X509();
-        $subject->setDNProp('id-at-organizationName', 'no serialnumber cert');
+        $subject->addDNProp('id-at-organizationName', 'no serialnumber cert');
 
         $issuer = new X509();
         $issuer->setDN($subject->getDN());
+
+        unset($subject['tbsCertificate']['serialNumber']);
 
         (new Ocsp)->generateCertificateId($subject, $issuer);
     }

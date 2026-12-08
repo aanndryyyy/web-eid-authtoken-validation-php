@@ -4,7 +4,7 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\testutil;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\certificate\CertificateLoader;
 use GuzzleHttp\Psr7\Uri;
 use web_eid\web_eid_authtoken_validation_php\validator\AuthTokenValidator;

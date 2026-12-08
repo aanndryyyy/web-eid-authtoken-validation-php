@@ -14,7 +14,7 @@ class CertificateLoaderTest extends TestCase
     {
         $loader = (new CertificateLoader)->fromFile(__DIR__.'/../../_resources/revoked.crt');
 
-        $this->assertEquals("318601422914101149693420017798940712227677", $loader->getCert()->getCurrentCert()['tbsCertificate']['serialNumber']);
+        $this->assertEquals("318601422914101149693420017798940712227677", $loader->getCert()['tbsCertificate']['serialNumber']);
         $this->assertEquals("http://cert.int-x3.letsencrypt.org/", $loader->getIssuerCertificateUrl());
         $this->assertEquals("http://ocsp.int-x3.letsencrypt.org", $loader->getOcspResponderUrl());
     }
@@ -23,7 +23,7 @@ class CertificateLoaderTest extends TestCase
     {
         $certData = file_get_contents(__DIR__.'/../../_resources/revoked.crt');
         $certificate = (new CertificateLoader)->fromString($certData)->getCert();
-        $this->assertEquals("318601422914101149693420017798940712227677", $certificate->getCurrentCert()['tbsCertificate']['serialNumber']);
+        $this->assertEquals("318601422914101149693420017798940712227677", $certificate['tbsCertificate']['serialNumber']);
     }
 
     public function testWhenCertificateFileDoNotExistThrows(): void

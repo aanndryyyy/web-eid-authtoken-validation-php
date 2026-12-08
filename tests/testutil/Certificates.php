@@ -4,7 +4,7 @@
 
 namespace web_eid\web_eid_authtoken_validation_php\testutil;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\certificate\CertificateLoader;
 
 class Certificates
@@ -67,8 +67,7 @@ class Certificates
     public static function getJaakKristjanEsteid2018Cert(): X509
     {
         if (self::$jaakKristjanEsteid2018Cert == null) {
-            self::$jaakKristjanEsteid2018Cert = new X509();
-            self::$jaakKristjanEsteid2018Cert->loadX509(self::JAAK_KRISTJAN_ESTEID2018_CERT);
+            self::$jaakKristjanEsteid2018Cert = X509::load(self::JAAK_KRISTJAN_ESTEID2018_CERT);
         }
         return self::$jaakKristjanEsteid2018Cert;
     }
@@ -76,8 +75,7 @@ class Certificates
     public static function getMariLiisEsteid2015Cert(): X509
     {
         if (self::$mariliisEsteid2015Cert == null) {
-            self::$mariliisEsteid2015Cert = new X509();
-            self::$mariliisEsteid2015Cert->loadX509(self::MARILIIS_ESTEID2015_CERT);
+            self::$mariliisEsteid2015Cert = X509::load(self::MARILIIS_ESTEID2015_CERT);
         }
         return self::$mariliisEsteid2015Cert;
     }
@@ -85,8 +83,7 @@ class Certificates
     public static function getOrganizationCert(): X509
     {
         if (self::$organizationCert == null) {
-            self::$organizationCert = new X509();
-            self::$organizationCert->loadX509(self::ORGANIZATION_CERT);
+            self::$organizationCert = X509::load(self::ORGANIZATION_CERT);
         }
         return self::$organizationCert;
     }

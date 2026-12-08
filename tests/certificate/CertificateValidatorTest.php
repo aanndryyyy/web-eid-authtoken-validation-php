@@ -5,7 +5,7 @@
 namespace web_eid\web_eid_authtoken_validation_php\certificate;
 
 use DateTime;
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use web_eid\web_eid_authtoken_validation_php\testutil\Certificates;
 use web_eid\web_eid_authtoken_validation_php\testutil\Dates;
 use web_eid\web_eid_authtoken_validation_php\util\TrustedCertificates;
@@ -58,8 +58,8 @@ class CertificateValidatorTest extends TestCase
         );
 
         $this->assertEquals(
-            $issuerCA->saveX509($issuerCA->getCurrentCert(), X509::FORMAT_PEM),
-            $result->saveX509($result->getCurrentCert(), X509::FORMAT_PEM)
+            $issuerCA->getEncoded(),
+            $result->getEncoded()
         );
     }
 
@@ -77,12 +77,12 @@ class CertificateValidatorTest extends TestCase
 
         // The intermediate issuing CA must be returned, not the root CA
         $this->assertEquals(
-            $issuerCA->saveX509($issuerCA->getCurrentCert(), X509::FORMAT_PEM),
-            $result->saveX509($result->getCurrentCert(), X509::FORMAT_PEM)
+            $issuerCA->getEncoded(),
+            $result->getEncoded()
         );
         $this->assertNotEquals(
-            $rootCA->saveX509($rootCA->getCurrentCert(), X509::FORMAT_PEM),
-            $result->saveX509($result->getCurrentCert(), X509::FORMAT_PEM)
+            $rootCA->getEncoded(),
+            $result->getEncoded()
         );
     }
 
@@ -100,10 +100,8 @@ class CertificateValidatorTest extends TestCase
 
     private function freshJaakKristjanCert(): X509
     {
-        // Load a fresh instance so that loadCA() calls from previous tests don't accumulate
+        // Load a fresh instance so that issuer state from previous tests does not carry over
         $template = Certificates::getJaakKristjanEsteid2018Cert();
-        $fresh = new X509();
-        $fresh->loadX509($template->saveX509($template->getCurrentCert(), X509::FORMAT_PEM));
-        return $fresh;
+        return X509::load($template->getEncoded());
     }
 }

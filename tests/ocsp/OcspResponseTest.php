@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
 use DateTime;
-use phpseclib3\File\ASN1;
+use phpseclib4\File\ASN1;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use UnexpectedValueException;
@@ -45,7 +45,7 @@ class OcspResponseTest extends TestCase
         $basicResponse = $response->getBasicResponse();
 
         $mockCertificateID = $basicResponse->getResponses()[0]['certID'];
-        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOID('id-sha1');
+        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOIDFromName('id-sha1');
 
         $response->validateCertificateId($mockCertificateID);
         $response->validateSignature();
@@ -77,7 +77,7 @@ class OcspResponseTest extends TestCase
         $basicResponse = $response->getBasicResponse();
 
         $mockCertificateID = $basicResponse->getResponses()[0]['certID'];
-        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOID('id-sha1');
+        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOIDFromName('id-sha1');
 
         $this->expectException(OcspVerifyFailedException::class);
         $this->expectExceptionMessage("OCSP response must contain one response, received 2 responses instead");
@@ -92,7 +92,7 @@ class OcspResponseTest extends TestCase
 
         $mockCertificateID = $basicResponse->getResponses()[0]['certID'];
         $mockCertificateID['issuerNameHash'] = "1234";
-        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOID('id-sha1');
+        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOIDFromName('id-sha1');
 
         $this->expectException(OcspVerifyFailedException::class);
         $this->expectExceptionMessage("OCSP responded with certificate ID that differs from the requested ID");
@@ -142,7 +142,7 @@ class OcspResponseTest extends TestCase
 
         $basicResponse = $response->getBasicResponse();
         $mockCertificateID = $basicResponse->getResponses()[0]['certID'];
-        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOID('id-sha1');
+        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOIDFromName('id-sha1');
 
         $reflection = new ReflectionClass(get_class($response));
         $property = $reflection->getProperty('ocspResponse');
@@ -163,7 +163,7 @@ class OcspResponseTest extends TestCase
 
         $basicResponse = $response->getBasicResponse();
         $mockCertificateID = $basicResponse->getResponses()[0]['certID'];
-        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOID('id-sha1');
+        $mockCertificateID['hashAlgorithm']['algorithm'] = ASN1::getOIDFromName('id-sha1');
 
         $reflection = new ReflectionClass(get_class($response));
         $property = $reflection->getProperty('ocspResponse');

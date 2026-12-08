@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\validator\ocsp;
 
-use phpseclib3\File\X509;
+use phpseclib4\File\X509;
 use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Uri;
 
@@ -23,10 +23,14 @@ class OcspUrlTest extends TestCase
     {
         $certificate = $this->createStub(X509::class);
         $certificate->method("getExtension")->willReturn([
-            [
-                "accessMethod" => "id-ad-ocsp",
-                'accessLocation' => ["uniformResourceIdentifier" => pack("c*", ...array(1, 2, 3))]
-            ]
+            "extnId" => "id-pe-authorityInfoAccess",
+            "extnValue" => [
+                [
+                    "accessMethod" => "id-ad-ocsp",
+                    'accessLocation' => ["uniformResourceIdentifier" => pack("c*", ...array(1, 2, 3))]
+                ]
+            ],
+            "critical" => false,
         ]);
 
         // We will get empty uri parts
@@ -40,15 +44,19 @@ class OcspUrlTest extends TestCase
     {
         $certificate = $this->createStub(X509::class);
         $certificate->method("getExtension")->willReturn([
-            [
-                "accessMethod" => "id-ad-ocsp",
-                'accessLocation' => ["uniformResourceIdentifier" => pack("c*", ...array(
-                    4, 64, 48, 62, 48, 50, 6, 11, 43, 6, 1, 4, 1, -125, -111, 33, 1, 2, 1, 48,
-                    35, 48, 33, 6, 8, 43, 6, 1, 5, 5, 7, 2, 1, 22, 21, 104, 116, 116, 112, 115,
-                    58, 47, 47, 119, 119, 119, 46, 115, 107, 46, 101, 101, 47, 67, 80, 83, 48,
-                    8, 6, 6, 4, 0, -113, 122, 1, 2
-                ))]
-            ]
+            "extnId" => "id-pe-authorityInfoAccess",
+            "extnValue" => [
+                [
+                    "accessMethod" => "id-ad-ocsp",
+                    'accessLocation' => ["uniformResourceIdentifier" => pack("c*", ...array(
+                        4, 64, 48, 62, 48, 50, 6, 11, 43, 6, 1, 4, 1, -125, -111, 33, 1, 2, 1, 48,
+                        35, 48, 33, 6, 8, 43, 6, 1, 5, 5, 7, 2, 1, 22, 21, 104, 116, 116, 112, 115,
+                        58, 47, 47, 119, 119, 119, 46, 115, 107, 46, 101, 101, 47, 67, 80, 83, 48,
+                        8, 6, 6, 4, 0, -113, 122, 1, 2
+                    ))]
+                ]
+            ],
+            "critical" => false,
         ]);
 
         // We will get empty uri parts

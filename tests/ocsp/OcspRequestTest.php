@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace web_eid\web_eid_authtoken_validation_php\ocsp;
 
-use phpseclib3\File\ASN1;
+use phpseclib4\File\ASN1;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use web_eid\web_eid_authtoken_validation_php\util\AsnUtil;
